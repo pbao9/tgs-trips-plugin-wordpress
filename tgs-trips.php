@@ -1050,6 +1050,8 @@ function tgs_handle_search_cars() {
     $distance_value = isset($_POST['distance_value']) ? (float) $_POST['distance_value'] : 0.0; // meters
     $pickup_place_id = isset($_POST['pickup_place_id']) ? sanitize_text_field(wp_unslash($_POST['pickup_place_id'])) : '';
     $dropoff_place_id = isset($_POST['dropoff_place_id']) ? sanitize_text_field(wp_unslash($_POST['dropoff_place_id'])) : '';
+    $pickup_text = isset($_POST['pickup']) ? sanitize_text_field(wp_unslash($_POST['pickup'])) : '';
+    $dropoff_text = isset($_POST['dropoff']) ? sanitize_text_field(wp_unslash($_POST['dropoff'])) : '';
     $pickup_lat = isset($_POST['pickup_lat']) ? (float) $_POST['pickup_lat'] : 0.0;
     $pickup_lng = isset($_POST['pickup_lng']) ? (float) $_POST['pickup_lng'] : 0.0;
     $dropoff_lat = isset($_POST['dropoff_lat']) ? (float) $_POST['dropoff_lat'] : 0.0;
@@ -1061,6 +1063,49 @@ function tgs_handle_search_cars() {
     }
 
     $km_price = 0;
+    // Match predefined trip by coordinates and only show its assigned cars
+    $matched_car_ids = [];
+    $epsilon = 0.3; // wider tolerance ~30km to match configured trips
+    $trip_query = new WP_Query([
+        'post_type' => 'tgs_trip',
+        'post_status' => ['publish','pending','draft'],
+        'posts_per_page' => 1,
+        'meta_query' => [
+            'relation' => 'AND',
+            [ 'key' => 'tgs_pickup_lat', 'value' => [ $pickup_lat - $epsilon, $pickup_lat + $epsilon ], 'compare' => 'BETWEEN', 'type' => 'NUMERIC' ],
+            [ 'key' => 'tgs_pickup_lng', 'value' => [ $pickup_lng - $epsilon, $pickup_lng + $epsilon ], 'compare' => 'BETWEEN', 'type' => 'NUMERIC' ],
+            [ 'key' => 'tgs_dropoff_lat', 'value' => [ $dropoff_lat - $epsilon, $dropoff_lat + $epsilon ], 'compare' => 'BETWEEN', 'type' => 'NUMERIC' ],
+            [ 'key' => 'tgs_dropoff_lng', 'value' => [ $dropoff_lng - $epsilon, $dropoff_lng + $epsilon ], 'compare' => 'BETWEEN', 'type' => 'NUMERIC' ],
+        ],
+    ]);
+    if ($trip_query->have_posts()) {
+        $trip = $trip_query->posts[0];
+        $ids = get_post_meta($trip->ID, 'tgs_car_ids', true);
+        if (!is_array($ids) || empty($ids)) {
+            // backwards compat: single car id legacy
+            $legacy_id = (int) get_post_meta($trip->ID, 'tgs_car_id', true);
+            $ids = $legacy_id ? [$legacy_id] : [];
+        }
+        if (is_array($ids) && !empty($ids)) { $matched_car_ids = array_map('absint', $ids); }
+    }
+    // Fallback by text contains if not found by coords
+    if (empty($matched_car_ids) && $pickup_text && $dropoff_text) {
+        $trip_text = new WP_Query([
+            'post_type' => 'tgs_trip',
+            'post_status' => ['publish','pending','draft'],
+            'posts_per_page' => 1,
+            'meta_query' => [
+                'relation' => 'AND',
+                [ 'key' => 'tgs_pickup', 'value' => $pickup_text, 'compare' => 'LIKE' ],
+                [ 'key' => 'tgs_dropoff', 'value' => $dropoff_text, 'compare' => 'LIKE' ],
+            ],
+        ]);
+        if ($trip_text->have_posts()) {
+            $trip = $trip_text->posts[0];
+            $ids = get_post_meta($trip->ID, 'tgs_car_ids', true);
+            if (is_array($ids) && !empty($ids)) { $matched_car_ids = array_map('absint', $ids); }
+        }
+    }
 	$args = [
 		'post_type' => 'tgs_car',
 		'post_status' => 'publish',
@@ -1082,7 +1127,13 @@ function tgs_handle_search_cars() {
 			],
 		],
 	];
-	$q = new WP_Query($args);
+    if (!empty($matched_car_ids)) {
+        $args['post__in'] = $matched_car_ids;
+    } else {
+        // No matching trip => return empty set
+        $args['post__in'] = [0];
+    }
+    $q = new WP_Query($args);
 	$cars = [];
 	if ($q->have_posts()) {
 		foreach ($q->posts as $car) {

@@ -151,6 +151,8 @@
 				nonce: tgsTrips.nonce,
                 passengers: params.passengers,
                 distance_value: $('#tgs_search_distance_value').val(),
+                pickup: $('#tgs_search_pickup').val(),
+                dropoff: $('#tgs_search_dropoff').val(),
                 pickup_place_id: $('#tgs_search_pickup_place_id').val(),
                 dropoff_place_id: $('#tgs_search_dropoff_place_id').val(),
                 pickup_lat: $('#tgs_search_pickup_lat').val(),
