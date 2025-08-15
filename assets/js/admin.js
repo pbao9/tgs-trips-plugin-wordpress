@@ -1,10 +1,13 @@
 (function ($) {
-	function initAutocomplete(inputId, latId, lngId) {
+	function initAutocomplete(inputId, latId, lngId, placeIdField) {
 		var input = document.getElementById(inputId);
 		if (!input || typeof google === 'undefined' || !google.maps || !google.maps.places) {
 			return null;
 		}
-		var autocomplete = new google.maps.places.Autocomplete(input, { fields: ['geometry', 'formatted_address', 'name'] });
+		var autocomplete = new google.maps.places.Autocomplete(input, { 
+			fields: ['geometry', 'formatted_address', 'name', 'place_id'],
+			componentRestrictions: { country: ['vn'] }
+		});
 		autocomplete.addListener('place_changed', function () {
 			var place = autocomplete.getPlace();
 			if (place && place.geometry && place.geometry.location) {
@@ -12,6 +15,9 @@
 				var lng = place.geometry.location.lng();
 				$("#" + latId).val(lat);
 				$("#" + lngId).val(lng);
+				if (placeIdField) {
+					$("#" + placeIdField).val(place.place_id || '');
+				}
 				if (!$("#" + inputId).val()) {
 					$("#" + inputId).val(place.formatted_address || place.name || '');
 				}
@@ -69,10 +75,10 @@
 		if (!tgsTrips || !tgsTrips.apiKey) {
 			console.warn('TGS Trips: no API key');
 		}
-		// Restrict to Vietnam in admin too for consistency
+		// Initialize Google Places autocomplete for admin with place_id capture
 		if (typeof google !== 'undefined' && google.maps && google.maps.places) {
 			var ac1 = new google.maps.places.Autocomplete(document.getElementById('tgs_pickup'), {
-				fields: ['geometry', 'formatted_address', 'name'],
+				fields: ['geometry', 'formatted_address', 'name', 'place_id'],
 				componentRestrictions: { country: ['vn'] }
 			});
 			ac1.addListener('place_changed', function () {
@@ -80,13 +86,14 @@
 				if (place && place.geometry && place.geometry.location) {
 					$('#tgs_pickup_lat').val(place.geometry.location.lat());
 					$('#tgs_pickup_lng').val(place.geometry.location.lng());
+					$('#tgs_pickup_place_id').val(place.place_id || '');
 					if (!$('#tgs_pickup').val()) {
 						$('#tgs_pickup').val(place.formatted_address || place.name || '');
 					}
 				}
 			});
 			var ac2 = new google.maps.places.Autocomplete(document.getElementById('tgs_dropoff'), {
-				fields: ['geometry', 'formatted_address', 'name'],
+				fields: ['geometry', 'formatted_address', 'name', 'place_id'],
 				componentRestrictions: { country: ['vn'] }
 			});
 			ac2.addListener('place_changed', function () {
@@ -94,6 +101,7 @@
 				if (place && place.geometry && place.geometry.location) {
 					$('#tgs_dropoff_lat').val(place.geometry.location.lat());
 					$('#tgs_dropoff_lng').val(place.geometry.location.lng());
+					$('#tgs_dropoff_place_id').val(place.place_id || '');
 					if (!$('#tgs_dropoff').val()) {
 						$('#tgs_dropoff').val(place.formatted_address || place.name || '');
 					}

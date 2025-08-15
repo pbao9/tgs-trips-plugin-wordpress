@@ -127,9 +127,11 @@ add_action('add_meta_boxes', function () {
 			$pickup = get_post_meta($post->ID, 'tgs_pickup', true);
 			$pickup_lat = get_post_meta($post->ID, 'tgs_pickup_lat', true);
 			$pickup_lng = get_post_meta($post->ID, 'tgs_pickup_lng', true);
+			$pickup_place_id = get_post_meta($post->ID, 'tgs_pickup_place_id', true);
 			$dropoff = get_post_meta($post->ID, 'tgs_dropoff', true);
 			$dropoff_lat = get_post_meta($post->ID, 'tgs_dropoff_lat', true);
 			$dropoff_lng = get_post_meta($post->ID, 'tgs_dropoff_lng', true);
+			$dropoff_place_id = get_post_meta($post->ID, 'tgs_dropoff_place_id', true);
 			$distance_text = get_post_meta($post->ID, 'tgs_distance_text', true);
 			$distance_value = get_post_meta($post->ID, 'tgs_distance_value', true);
 			$duration_text = get_post_meta($post->ID, 'tgs_duration_text', true);
@@ -164,12 +166,14 @@ add_action('add_meta_boxes', function () {
 						<input type="text" id="tgs_pickup" name="tgs_pickup" value="<?php echo esc_attr($pickup); ?>" class="regular-text" placeholder="<?php echo esc_attr(__('Nhập điểm đón...', 'tgs-trips')); ?>" />
 						<input type="hidden" id="tgs_pickup_lat" name="tgs_pickup_lat" value="<?php echo esc_attr($pickup_lat); ?>" />
 						<input type="hidden" id="tgs_pickup_lng" name="tgs_pickup_lng" value="<?php echo esc_attr($pickup_lng); ?>" />
+						<input type="hidden" id="tgs_pickup_place_id" name="tgs_pickup_place_id" value="<?php echo esc_attr($pickup_place_id); ?>" />
 					</p>
 					<p>
 						<label for="tgs_dropoff"><strong><?php echo esc_html(__('Điểm trả', 'tgs-trips')); ?></strong></label><br/>
 						<input type="text" id="tgs_dropoff" name="tgs_dropoff" value="<?php echo esc_attr($dropoff); ?>" class="regular-text" placeholder="<?php echo esc_attr(__('Nhập điểm trả...', 'tgs-trips')); ?>" />
 						<input type="hidden" id="tgs_dropoff_lat" name="tgs_dropoff_lat" value="<?php echo esc_attr($dropoff_lat); ?>" />
 						<input type="hidden" id="tgs_dropoff_lng" name="tgs_dropoff_lng" value="<?php echo esc_attr($dropoff_lng); ?>" />
+						<input type="hidden" id="tgs_dropoff_place_id" name="tgs_dropoff_place_id" value="<?php echo esc_attr($dropoff_place_id); ?>" />
 					</p>
 					<p>
 						<button type="button" class="button" id="tgs_compute_distance"><?php echo esc_html(__('Tính khoảng cách', 'tgs-trips')); ?></button>
@@ -326,9 +330,11 @@ add_action('add_meta_boxes', function () {
 			$pickup = get_post_meta($post->ID, 'tgs_pickup', true);
 			$pickup_lat = get_post_meta($post->ID, 'tgs_pickup_lat', true);
 			$pickup_lng = get_post_meta($post->ID, 'tgs_pickup_lng', true);
+			$pickup_place_id = get_post_meta($post->ID, 'tgs_pickup_place_id', true);
 			$dropoff = get_post_meta($post->ID, 'tgs_dropoff', true);
 			$dropoff_lat = get_post_meta($post->ID, 'tgs_dropoff_lat', true);
 			$dropoff_lng = get_post_meta($post->ID, 'tgs_dropoff_lng', true);
+			$dropoff_place_id = get_post_meta($post->ID, 'tgs_dropoff_place_id', true);
 			$distance_text = get_post_meta($post->ID, 'tgs_distance_text', true);
 			$distance_value = get_post_meta($post->ID, 'tgs_distance_value', true);
 			$duration_text = get_post_meta($post->ID, 'tgs_duration_text', true);
@@ -356,12 +362,14 @@ add_action('add_meta_boxes', function () {
 						<input type="text" id="tgs_pickup" name="tgs_pickup" value="<?php echo esc_attr($pickup); ?>" class="regular-text" placeholder="<?php echo esc_attr(__('Nhập điểm đón...', 'tgs-trips')); ?>" />
 						<input type="hidden" id="tgs_pickup_lat" name="tgs_pickup_lat" value="<?php echo esc_attr($pickup_lat); ?>" />
 						<input type="hidden" id="tgs_pickup_lng" name="tgs_pickup_lng" value="<?php echo esc_attr($pickup_lng); ?>" />
+						<input type="hidden" id="tgs_pickup_place_id" name="tgs_pickup_place_id" value="<?php echo esc_attr($pickup_place_id); ?>" />
 					</p>
 					<p>
 						<label for="tgs_dropoff"><strong><?php echo esc_html(__('Điểm trả', 'tgs-trips')); ?></strong></label><br/>
 						<input type="text" id="tgs_dropoff" name="tgs_dropoff" value="<?php echo esc_attr($dropoff); ?>" class="regular-text" placeholder="<?php echo esc_attr(__('Nhập điểm trả...', 'tgs-trips')); ?>" />
 						<input type="hidden" id="tgs_dropoff_lat" name="tgs_dropoff_lat" value="<?php echo esc_attr($dropoff_lat); ?>" />
 						<input type="hidden" id="tgs_dropoff_lng" name="tgs_dropoff_lng" value="<?php echo esc_attr($dropoff_lng); ?>" />
+						<input type="hidden" id="tgs_dropoff_place_id" name="tgs_dropoff_place_id" value="<?php echo esc_attr($dropoff_place_id); ?>" />
 					</p>
 					<p>
 						<button type="button" class="button" id="tgs_compute_distance"><?php echo esc_html(__('Tính khoảng cách', 'tgs-trips')); ?></button>
@@ -434,9 +442,11 @@ add_action('save_post_tgs_trip', function ($post_id) {
 		'tgs_pickup',
 		'tgs_pickup_lat',
 		'tgs_pickup_lng',
+		'tgs_pickup_place_id',
 		'tgs_dropoff',
 		'tgs_dropoff_lat',
 		'tgs_dropoff_lng',
+		'tgs_dropoff_place_id',
 		'tgs_distance_text',
 		'tgs_distance_value',
 		'tgs_duration_text',
@@ -512,9 +522,11 @@ add_action('save_post_tgs_booking', function ($post_id) {
 		'tgs_pickup',
 		'tgs_pickup_lat',
 		'tgs_pickup_lng',
+		'tgs_pickup_place_id',
 		'tgs_dropoff',
 		'tgs_dropoff_lat',
 		'tgs_dropoff_lng',
+		'tgs_dropoff_place_id',
         'tgs_distance_text',
         'tgs_distance_value',
         'tgs_duration_text',
@@ -1063,32 +1075,96 @@ function tgs_handle_search_cars() {
     }
 
     $km_price = 0;
-    // Match predefined trip by coordinates and only show its assigned cars
+    // Match predefined trip and only show its assigned cars
     $matched_car_ids = [];
-    $epsilon = 0.3; // wider tolerance ~30km to match configured trips
-    $trip_query = new WP_Query([
-        'post_type' => 'tgs_trip',
-        'post_status' => ['publish','pending','draft'],
-        'posts_per_page' => 1,
-        'meta_query' => [
-            'relation' => 'AND',
-            [ 'key' => 'tgs_pickup_lat', 'value' => [ $pickup_lat - $epsilon, $pickup_lat + $epsilon ], 'compare' => 'BETWEEN', 'type' => 'NUMERIC' ],
-            [ 'key' => 'tgs_pickup_lng', 'value' => [ $pickup_lng - $epsilon, $pickup_lng + $epsilon ], 'compare' => 'BETWEEN', 'type' => 'NUMERIC' ],
-            [ 'key' => 'tgs_dropoff_lat', 'value' => [ $dropoff_lat - $epsilon, $dropoff_lat + $epsilon ], 'compare' => 'BETWEEN', 'type' => 'NUMERIC' ],
-            [ 'key' => 'tgs_dropoff_lng', 'value' => [ $dropoff_lng - $epsilon, $dropoff_lng + $epsilon ], 'compare' => 'BETWEEN', 'type' => 'NUMERIC' ],
-        ],
-    ]);
-    if ($trip_query->have_posts()) {
-        $trip = $trip_query->posts[0];
-        $ids = get_post_meta($trip->ID, 'tgs_car_ids', true);
-        if (!is_array($ids) || empty($ids)) {
-            // backwards compat: single car id legacy
-            $legacy_id = (int) get_post_meta($trip->ID, 'tgs_car_id', true);
-            $ids = $legacy_id ? [$legacy_id] : [];
+    
+    // 1. PRIORITY: Try coordinate matching (most reliable)
+    if ($pickup_lat && $pickup_lng && $dropoff_lat && $dropoff_lng) {
+        $epsilon = 0.01; // ~1km tolerance for matching coordinates
+        error_log("TGS Trips: Searching for coordinate match - pickup: ({$pickup_lat}, {$pickup_lng}), dropoff: ({$dropoff_lat}, {$dropoff_lng})");
+        
+        $trip_coord_query = new WP_Query([
+            'post_type' => 'tgs_trip',
+            'post_status' => ['publish','pending','draft'],
+            'posts_per_page' => -1, // Get all trips for debugging
+            'meta_query' => [
+                'relation' => 'AND',
+                [ 'key' => 'tgs_pickup_lat', 'value' => [ $pickup_lat - $epsilon, $pickup_lat + $epsilon ], 'compare' => 'BETWEEN', 'type' => 'NUMERIC' ],
+                [ 'key' => 'tgs_pickup_lng', 'value' => [ $pickup_lng - $epsilon, $pickup_lng + $epsilon ], 'compare' => 'BETWEEN', 'type' => 'NUMERIC' ],
+                [ 'key' => 'tgs_dropoff_lat', 'value' => [ $dropoff_lat - $epsilon, $dropoff_lat + $epsilon ], 'compare' => 'BETWEEN', 'type' => 'NUMERIC' ],
+                [ 'key' => 'tgs_dropoff_lng', 'value' => [ $dropoff_lng - $epsilon, $dropoff_lng + $epsilon ], 'compare' => 'BETWEEN', 'type' => 'NUMERIC' ],
+            ],
+        ]);
+        
+        error_log("TGS Trips: Coordinate query found " . $trip_coord_query->found_posts . " trips");
+        
+        if ($trip_coord_query->have_posts()) {
+            $trip = $trip_coord_query->posts[0];
+            $ids = get_post_meta($trip->ID, 'tgs_car_ids', true);
+            if (!is_array($ids) || empty($ids)) {
+                // backwards compat: single car id legacy
+                $legacy_id = (int) get_post_meta($trip->ID, 'tgs_car_id', true);
+                $ids = $legacy_id ? [$legacy_id] : [];
+            }
+            if (is_array($ids) && !empty($ids)) { 
+                $matched_car_ids = array_map('absint', $ids);
+                error_log("TGS Trips: Found coordinate match for trip ID: {$trip->ID}, car IDs: " . implode(',', $matched_car_ids));
+            } else {
+                error_log("TGS Trips: Found matching trip ID: {$trip->ID} but no cars assigned");
+            }
         }
-        if (is_array($ids) && !empty($ids)) { $matched_car_ids = array_map('absint', $ids); }
+        
+        // Debug: Check all existing trips with coordinates
+        $all_trips_query = new WP_Query([
+            'post_type' => 'tgs_trip',
+            'post_status' => ['publish','pending','draft'],
+            'posts_per_page' => -1,
+        ]);
+        
+        error_log("TGS Trips: DEBUG - Total trips in database: " . $all_trips_query->found_posts);
+        foreach ($all_trips_query->posts as $debug_trip) {
+            $debug_pickup_lat = get_post_meta($debug_trip->ID, 'tgs_pickup_lat', true);
+            $debug_pickup_lng = get_post_meta($debug_trip->ID, 'tgs_pickup_lng', true);
+            $debug_dropoff_lat = get_post_meta($debug_trip->ID, 'tgs_dropoff_lat', true);
+            $debug_dropoff_lng = get_post_meta($debug_trip->ID, 'tgs_dropoff_lng', true);
+            $debug_pickup_text = get_post_meta($debug_trip->ID, 'tgs_pickup', true);
+            $debug_dropoff_text = get_post_meta($debug_trip->ID, 'tgs_dropoff', true);
+            $debug_car_ids = get_post_meta($debug_trip->ID, 'tgs_car_ids', true);
+            $debug_car_ids_str = is_array($debug_car_ids) ? implode(',', $debug_car_ids) : 'none';
+            error_log("TGS Trips: Trip ID {$debug_trip->ID}: pickup='{$debug_pickup_text}' ({$debug_pickup_lat},{$debug_pickup_lng}), dropoff='{$debug_dropoff_text}' ({$debug_dropoff_lat},{$debug_dropoff_lng}), cars=[{$debug_car_ids_str}]");
+        }
     }
-    // Fallback by text contains if not found by coords
+    
+    // 2. FALLBACK: Try place_id matching if no coordinate match
+    if (empty($matched_car_ids) && !empty($pickup_place_id) && !empty($dropoff_place_id)) {
+        error_log("TGS Trips: Trying place_id fallback - pickup: {$pickup_place_id}, dropoff: {$dropoff_place_id}");
+        
+        $trip_place_query = new WP_Query([
+            'post_type' => 'tgs_trip',
+            'post_status' => ['publish','pending','draft'],
+            'posts_per_page' => 1,
+            'meta_query' => [
+                'relation' => 'AND',
+                [ 'key' => 'tgs_pickup_place_id', 'value' => $pickup_place_id, 'compare' => '=' ],
+                [ 'key' => 'tgs_dropoff_place_id', 'value' => $dropoff_place_id, 'compare' => '=' ],
+            ],
+        ]);
+        
+        if ($trip_place_query->have_posts()) {
+            $trip = $trip_place_query->posts[0];
+            $ids = get_post_meta($trip->ID, 'tgs_car_ids', true);
+            if (!is_array($ids) || empty($ids)) {
+                $legacy_id = (int) get_post_meta($trip->ID, 'tgs_car_id', true);
+                $ids = $legacy_id ? [$legacy_id] : [];
+            }
+            if (is_array($ids) && !empty($ids)) { 
+                $matched_car_ids = array_map('absint', $ids);
+                error_log("TGS Trips: Found place_id match for trip ID: {$trip->ID}, car IDs: " . implode(',', $matched_car_ids));
+            }
+        }
+    }
+    
+    // 3. FALLBACK: Try text matching if still no matches  
     if (empty($matched_car_ids) && $pickup_text && $dropoff_text) {
         $trip_text = new WP_Query([
             'post_type' => 'tgs_trip',
@@ -1103,7 +1179,14 @@ function tgs_handle_search_cars() {
         if ($trip_text->have_posts()) {
             $trip = $trip_text->posts[0];
             $ids = get_post_meta($trip->ID, 'tgs_car_ids', true);
-            if (is_array($ids) && !empty($ids)) { $matched_car_ids = array_map('absint', $ids); }
+            if (!is_array($ids) || empty($ids)) {
+                $legacy_id = (int) get_post_meta($trip->ID, 'tgs_car_id', true);
+                $ids = $legacy_id ? [$legacy_id] : [];
+            }
+            if (is_array($ids) && !empty($ids)) { 
+                $matched_car_ids = array_map('absint', $ids);
+                error_log("TGS Trips: Found text match for pickup: {$pickup_text}, dropoff: {$dropoff_text}");
+            }
         }
     }
 	$args = [
@@ -1129,9 +1212,17 @@ function tgs_handle_search_cars() {
 	];
     if (!empty($matched_car_ids)) {
         $args['post__in'] = $matched_car_ids;
+        error_log("TGS Trips: Matched trip with car IDs: " . implode(',', $matched_car_ids));
     } else {
-        // No matching trip => return empty set
-        $args['post__in'] = [0];
+        // No matching trip => return empty result (don't show any cars)
+        error_log("TGS Trips: No matching trip found for pickup place_id: {$pickup_place_id}, dropoff place_id: {$dropoff_place_id}, pickup: {$pickup_text} ({$pickup_lat}, {$pickup_lng}) to dropoff: {$dropoff_text} ({$dropoff_lat}, {$dropoff_lng}) - no cars available");
+        wp_send_json_success([
+            'cars' => [],
+            'distance_value' => $distance_value,
+            'km' => $distance_value > 0 ? round($distance_value / 1000.0, 1) : 0.0,
+            'km_price' => 0,
+        ]);
+        return;
     }
     $q = new WP_Query($args);
 	$cars = [];
@@ -1156,10 +1247,13 @@ function tgs_handle_search_cars() {
             return $a['total_price'] <=> $b['total_price'];
         });
 	}
+    // Calculate distance in km for display
+    $distance_km = $distance_value > 0 ? round($distance_value / 1000.0, 1) : 0.0;
+    
     wp_send_json_success([
         'cars' => $cars,
         'distance_value' => $distance_value,
-        'km' => $computed['km'],
+        'km' => $distance_km,
         'km_price' => $km_price,
     ]);
 }
@@ -1368,12 +1462,12 @@ function tgs_send_booking_email($booking_id) {
 								<tr><td style="padding:6px 0;color:#6b7280;">' . esc_html__('Tuyến', 'tgs-trips') . '</td><td style="padding:6px 0;">' . esc_html($pickup . ' ➜ ' . $dropoff) . '</td></tr>
 								<tr><td style="padding:6px 0;color:#6b7280;">' . esc_html__('Điểm đón', 'tgs-trips') . '</td><td style="padding:6px 0;">' . esc_html($pickup_time) . '</td></tr>
 								<tr><td style="padding:6px 0;color:#6b7280;">' . esc_html__('Khoảng cách/Thời gian', 'tgs-trips') . '</td><td style="padding:6px 0;">' . esc_html($distance . ' · ' . $duration) . '</td></tr>
-								<tr><td style="padding:6px 0;color:#6b7280;">' . esc_html__('Phương thức thanh toán', 'tgs-trips') . '</td><td style="padding:6px 0;">' . esc_html($payment_method) . '</td></tr>
 							</table>
 
 							<h2 style="margin:16px 0 8px;font-size:18px;color:#111827;">' . esc_html__('Thông tin Khách Hàng', 'tgs-trips') . '</h2>
 							<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="font-size:14px;color:#111827;">
 								<tr><td style="padding:6px 0;width:200px;color:#6b7280;">' . esc_html__('Họ tên', 'tgs-trips') . '</td><td style="padding:6px 0;">' . esc_html($customer_name) . '</td></tr>
+								<tr><td style="padding:6px 0;width:200px;color:#6b7280;">' . esc_html__('Số lượng khách', 'tgs-trips') . '</td><td style="padding:6px 0;">' . esc_html($passengers) . '</td></tr>
 								<tr><td style="padding:6px 0;color:#6b7280;">' . esc_html__('Số điện thoại', 'tgs-trips') . '</td><td style="padding:6px 0;">' . esc_html($customer_phone) . '</td></tr>
 								<tr><td style="padding:6px 0;color:#6b7280;">' . esc_html__('Email', 'tgs-trips') . '</td><td style="padding:6px 0;">' . esc_html($customer_email) . '</td></tr>
 								<tr><td style="padding:6px 0;color:#6b7280;">' . esc_html__('Địa chỉ', 'tgs-trips') . '</td><td style="padding:6px 0;">' . esc_html($customer_address) . '</td></tr>

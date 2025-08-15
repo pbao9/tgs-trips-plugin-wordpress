@@ -90,3 +90,20 @@ input[type="number"].tgs-input::-webkit-inner-spin-button { -webkit-appearance: 
 input[type="number"].tgs-input { -moz-appearance: textfield; }
 input[type="number"].tgs-input { appearance: textfield; }
 
+@media (max-width: 768px) {
+    .tgs-locations-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 8px; 
+        align-items: flex-start;
+    }
+
+    .tgs-locations-grid .tgs-field{
+        min-width: 100%;
+    }
+
+    .tgs-locations-grid .tgs-swap-col{
+        display: none;
+    }
+
+}

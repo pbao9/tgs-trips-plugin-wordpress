@@ -1,42 +1,65 @@
 (function ($) {
-    function initAutocomplete(inputId, latId, lngId, placeIdField) {
+    	function initAutocomplete(inputId, latId, lngId, placeIdField) {
 		var input = document.getElementById(inputId);
 		if (!input || typeof google === 'undefined' || !google.maps || !google.maps.places) {
 			return null;
 		}
-        var autocomplete = new google.maps.places.Autocomplete(input, {
-            fields: ['geometry', 'formatted_address', 'name', 'place_id'],
-            componentRestrictions: { country: ['vn'] }
-        });
-		autocomplete.addListener('place_changed', function () {
-			var place = autocomplete.getPlace();
-			if (place && place.geometry && place.geometry.location) {
-				$("#" + latId).val(place.geometry.location.lat());
-				$("#" + lngId).val(place.geometry.location.lng());
-                if (placeIdField) {
-                    $("#" + placeIdField).val(place.place_id || '');
+        
+        try {
+            var autocomplete = new google.maps.places.Autocomplete(input, {
+                fields: ['geometry', 'formatted_address', 'name', 'place_id'],
+                componentRestrictions: { country: ['vn'] }
+            });
+            
+            autocomplete.addListener('place_changed', function () {
+                var place = autocomplete.getPlace();
+            
+                
+                if (place && place.geometry && place.geometry.location) {
+                    $("#" + latId).val(place.geometry.location.lat());
+                    $("#" + lngId).val(place.geometry.location.lng());
+                    if (placeIdField) {
+                        $("#" + placeIdField).val(place.place_id || '');
+                    }
+                    if (!$("#" + inputId).val()) {
+                        $("#" + inputId).val(place.formatted_address || place.name || '');
+                    }
+                    
+                    // Clear typing flag when place is selected
+                    if (typeof window.typing !== 'undefined') {
+                        if (inputId === 'tgs_search_pickup') {
+                            window.typing.pickup = false;
+                        } else if (inputId === 'tgs_search_dropoff') {
+                            window.typing.dropoff = false;
+                        }
+                    }
+                    
+                } else {
                 }
-				if (!$("#" + inputId).val()) {
-					$("#" + inputId).val(place.formatted_address || place.name || '');
-				}
-			}
-		});
-		return autocomplete;
+            });
+            
+            return autocomplete;
+        } catch (error) {
+            return null;
+        }
 	}
 
 	function computeDistance(cb) {
 		if (typeof google === 'undefined' || !google.maps) {
-			cb(new Error('no google'));
+			cb(new Error('Google Maps API không khả dụng'));
 			return;
 		}
+		
 		var pickupLat = parseFloat($("#tgs_search_pickup_lat").val());
 		var pickupLng = parseFloat($("#tgs_search_pickup_lng").val());
 		var dropLat = parseFloat($("#tgs_search_dropoff_lat").val());
 		var dropLng = parseFloat($("#tgs_search_dropoff_lng").val());
+		
 		if (isNaN(pickupLat) || isNaN(pickupLng) || isNaN(dropLat) || isNaN(dropLng)) {
-			cb(new Error('invalid coords'));
+			cb(new Error('Tọa độ không hợp lệ'));
 			return;
 		}
+		
 		var service = new google.maps.DistanceMatrixService();
 		service.getDistanceMatrix({
 			origins: [{ lat: pickupLat, lng: pickupLng }],
@@ -45,15 +68,22 @@
 			unitSystem: google.maps.UnitSystem.METRIC
 		}, function (res, status) {
 			if (status !== 'OK') {
-				cb(new Error('status ' + status));
+				cb(new Error('Không thể tính khoảng cách: ' + status));
 				return;
 			}
+			
 			try {
 				var element = res.rows[0].elements[0];
+				if (element.status !== 'OK') {
+					cb(new Error('Không thể tìm đường đi: ' + element.status));
+					return;
+				}
+				
 				$("#tgs_search_distance_text").val(element.distance.text);
 				$("#tgs_search_distance_value").val(element.distance.value);
 				$("#tgs_search_duration_text").val(element.duration.text);
 				$("#tgs_search_duration_value").val(element.duration.value);
+				
 				cb(null);
 			} catch (e) {
 				cb(e);
@@ -82,8 +112,8 @@
         var acPickup = initAutocomplete('tgs_search_pickup', 'tgs_search_pickup_lat', 'tgs_search_pickup_lng', 'tgs_search_pickup_place_id');
         var acDrop = initAutocomplete('tgs_search_dropoff', 'tgs_search_dropoff_lat', 'tgs_search_dropoff_lng', 'tgs_search_dropoff_place_id');
         // Stop typing-clear once Google place selected
-        if (acPickup) { acPickup.addListener('place_changed', function(){ typing.pickup = false; }); }
-        if (acDrop) { acDrop.addListener('place_changed', function(){ typing.dropoff = false; }); }
+        if (acPickup) { acPickup.addListener('place_changed', function(){ window.typing.pickup = false; }); }
+        if (acDrop) { acDrop.addListener('place_changed', function(){ window.typing.dropoff = false; }); }
 
 		var chosenCarId = null;
 		var $results = $(".tgs-car-results");
@@ -146,6 +176,7 @@
 		function searchCars(params) {
             $('.tgs-results-section').show();
             $results.text(tgsTrips.i18n.searching || 'Searching...');
+            
 			$.post(tgsTrips.ajaxUrl, {
 				action: 'tgs_search_cars',
 				nonce: tgsTrips.nonce,
@@ -167,13 +198,13 @@
                     var msg = (resp && resp.data && resp.data.message) || tgsTrips.i18n.noCars || 'No cars';
                     $results.text(msg);
 				}
-			}).fail(function () {
+			}).fail(function (xhr, status, error) {
 				$results.text(tgsTrips.i18n.noCars || 'No cars');
 			});
 		}
 
         // Clear hidden coords only when user is typing manually, not when selecting from autocomplete
-        var typing = { pickup: false, dropoff: false };
+        window.typing = { pickup: false, dropoff: false };
         function clearFieldsFor(prefix) {
             $("#" + prefix + "_lat").val('');
             $("#" + prefix + "_lng").val('');
@@ -184,10 +215,10 @@
             $('#tgs_search_duration_value').val('');
         }
 
-        $('#tgs_search_pickup').on('keydown', function () { typing.pickup = true; });
-        $('#tgs_search_dropoff').on('keydown', function () { typing.dropoff = true; });
-        $('#tgs_search_pickup').on('input', function () { if (typing.pickup) { clearFieldsFor('tgs_search_pickup'); } });
-        $('#tgs_search_dropoff').on('input', function () { if (typing.dropoff) { clearFieldsFor('tgs_search_dropoff'); } });
+        $('#tgs_search_pickup').on('keydown', function () { window.typing.pickup = true; });
+        $('#tgs_search_dropoff').on('keydown', function () { window.typing.dropoff = true; });
+        $('#tgs_search_pickup').on('input', function () { if (window.typing.pickup) { clearFieldsFor('tgs_search_pickup'); } });
+        $('#tgs_search_dropoff').on('input', function () { if (window.typing.dropoff) { clearFieldsFor('tgs_search_dropoff'); } });
 
         // Swap pickup and dropoff values (including hidden fields)
         $('#tgs_swap_points').on('click', function(){
@@ -245,13 +276,28 @@
         $form.on('submit', function (e) {
 			e.preventDefault();
 			$msg.hide().text('');
-            // Basic validation: must have coords and place_id
-            var hasPickup = $('#tgs_search_pickup_lat').val() && $('#tgs_search_pickup_lng').val() && $('#tgs_search_pickup_place_id').val();
-            var hasDrop = $('#tgs_search_dropoff_lat').val() && $('#tgs_search_dropoff_lng').val() && $('#tgs_search_dropoff_place_id').val();
-            if (!hasPickup || !hasDrop) {
-                $msg.text((tgsTrips && tgsTrips.i18n && tgsTrips.i18n.invalidPlace) || 'Invalid place').css('color', 'red').show();
+            
+            // Enhanced validation with detailed error messages
+            var pickupLat = $('#tgs_search_pickup_lat').val();
+            var pickupLng = $('#tgs_search_pickup_lng').val();
+            var pickupPlaceId = $('#tgs_search_pickup_place_id').val();
+            var dropoffLat = $('#tgs_search_dropoff_lat').val();
+            var dropoffLng = $('#tgs_search_dropoff_lng').val();
+            var dropoffPlaceId = $('#tgs_search_dropoff_place_id').val();
+            
+            var errors = [];
+            if (!pickupLat || !pickupLng || !pickupPlaceId) {
+                errors.push('Điểm đón chưa được chọn từ gợi ý của Google');
+            }
+            if (!dropoffLat || !dropoffLng || !dropoffPlaceId) {
+                errors.push('Điểm trả chưa được chọn từ gợi ý của Google');
+            }
+            
+            if (errors.length > 0) {
+                $msg.text(errors.join('. ')).css('color', 'red').show();
                 return;
             }
+            
             syncPickupDatetime();
 			computeDistance(function (err) {
 				if (err) {
